@@ -1,0 +1,126 @@
+name: Build Windows Installer & Portable
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGet dependencies
+        shell: pwsh
+        run: dotnet restore FlowProxy.sln
+
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup 6 installation failed."
+          }
+
+      - name: Fetch pinned Playwright Chromium browsers
+        shell: pwsh
+        run: .\build\fetch-browsers.ps1 -Configuration Release
+
+      - name: Run tests and publish self-contained x64 payload
+        shell: pwsh
+        run: .\build\publish.ps1 -Configuration Release -SkipFormat -SkipInstaller
+
+      - name: Smoke-test FlowProxy.App.exe startup and all 7 UI views on Windows
+        shell: pwsh
+        run: |
+          Write-Host "Verifying FlowProxy.App.exe launches and loads all 7 views..."
+          $proc = Start-Process -FilePath ".\dist\publish\FlowProxy.App.exe" -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($proc.ExitCode -ne 0) {
+            $crashLog = Join-Path $env:LOCALAPPDATA "FlowProxy\logs\crash.log"
+            if (Test-Path $crashLog) {
+              Write-Host "=== CRASH LOG ==="
+              Get-Content $crashLog
+            }
+            throw "FlowProxy.App.exe smoke test failed with exit code $($proc.ExitCode)"
+          }
+          Write-Host "Smoke test passed: MainWindow and all 7 views loaded cleanly!"
+
+      - name: Sign application binary (if certificate secret is configured)
+        shell: pwsh
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SIGNING_CERT_BASE64)) {
+            Write-Host "No signing certificate configured; skipping binary signing."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
+          try {
+            .\build\sign.ps1 -TargetPath ".\dist\publish\FlowProxy.App.exe" -CertificatePfxPath $pfxPath -CertificatePassword $env:SIGNING_CERT_PASSWORD
+          } finally {
+            Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Create Portable ZIP package (No installation needed)
+        shell: pwsh
+        run: |
+          $portableDir = ".\dist\portable"
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          $zipPath = Join-Path $portableDir "FlowProxyStudio-Portable-1.0.0-win-x64.zip"
+          Compress-Archive -Path ".\dist\publish\*" -DestinationPath $zipPath -Force
+          Write-Host "Created portable package: $zipPath"
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc ".\installer\FlowProxy.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
+
+      - name: Sign installer executable (if certificate secret is configured)
+        shell: pwsh
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SIGNING_CERT_BASE64)) {
+            Write-Host "No signing certificate configured; leaving installer unsigned."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
+          try {
+            $installer = Get-ChildItem ".\dist\installer\*.exe" | Select-Object -First 1
+            .\build\sign.ps1 -TargetPath $installer.FullName -CertificatePfxPath $pfxPath -CertificatePassword $env:SIGNING_CERT_PASSWORD
+          } finally {
+            Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload Portable ZIP Artifact (No Install Required)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowProxyStudio-Portable-win-x64
+          path: dist/portable/*.zip
+          if-no-files-found: error
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowProxyStudio-Installer-win-x64
+          path: dist/installer/*.exe
+          if-no-files-found: error
