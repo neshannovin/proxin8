@@ -1,0 +1,115 @@
+<UserControl x:Class="FlowProxy.App.Views.RunView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24">
+      <!-- Header -->
+      <DockPanel Margin="0,0,0,20">
+        <StackPanel DockPanel.Dock="Right">
+          <TextBlock Text="داشبورد اجرای سریع" FontSize="22" FontWeight="Bold" />
+          <TextBlock Text="فقط آدرس سایت را وارد کنید؛ کلیک مرحله ۱، انتظار ۵ تا ۷ ثانیه و کلیک مرحله ۲ به‌صورت خودکار انجام می‌شود" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <Button Content="شروع اجرا" Style="{StaticResource SuccessButtonStyle}" Command="{Binding StartCommand}" Margin="0,0,8,0" MinWidth="130" />
+          <Button Content="مکث / ادامه" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TogglePauseCommand}" Margin="0,0,8,0" />
+          <Button Content="توقف" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Target URL Hero Card -->
+      <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18">
+        <StackPanel>
+          <TextBlock Text="آدرس سایت هدف (URL)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <TextBox Text="{Binding TargetUrl, UpdateSourceTrigger=PropertyChanged}"
+                   FlowDirection="LeftToRight"
+                   Height="44"
+                   FontSize="14"
+                   Margin="0,0,0,12" />
+
+          <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+            <WrapPanel VerticalAlignment="Center">
+              <TextBlock Text="مراحل پیش‌فرض خودکار:  " FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="۱. کلیک روی #btn-main (I'm a human)" FontSize="12" Foreground="{StaticResource AccentBrush}" FontWeight="Medium" VerticalAlignment="Center" />
+              <TextBlock Text="   ←   " FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="۲. انتظار ۵ تا ۷ ثانیه" FontSize="12" Foreground="{StaticResource WarningBrush}" FontWeight="Medium" VerticalAlignment="Center" />
+              <TextBlock Text="   ←   " FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="۳. کلیک روی #btn-main (Get Link)" FontSize="12" Foreground="{StaticResource SuccessBrush}" FontWeight="Medium" VerticalAlignment="Center" />
+            </WrapPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Live KPI Cards -->
+      <UniformGrid Columns="4" Margin="0,0,0,18">
+        <Border Style="{StaticResource CardStyle}" Margin="0,0,10,0">
+          <StackPanel>
+            <TextBlock Text="پروکسی‌های آماده" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding ReadyProxiesCount, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CardStyle}" Margin="5,0">
+          <StackPanel>
+            <TextBlock Text="اجراهای موفق" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding SucceededCount, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CardStyle}" Margin="5,0">
+          <StackPanel>
+            <TextBlock Text="ناموفق" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding FailedCount, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CardStyle}" Margin="10,0,0,0">
+          <StackPanel>
+            <TextBlock Text="مرورگرهای فعال" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding ActiveWorkers, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PurpleBrush}" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <!-- Run Configuration Card -->
+      <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18">
+        <StackPanel>
+          <TextBlock Text="تنظیمات اجرا" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14" />
+          <UniformGrid Columns="3">
+            <StackPanel Margin="0,0,12,0">
+              <TextBlock Text="تعداد کل بازدید (پروکسی)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+              <TextBox Text="{Binding ProxyCount, UpdateSourceTrigger=PropertyChanged}" Height="36" />
+            </StackPanel>
+            <StackPanel Margin="6,0">
+              <TextBlock Text="تعداد هم‌زمان (Concurrency)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+              <TextBox Text="{Binding Concurrency, UpdateSourceTrigger=PropertyChanged}" Height="36" />
+            </StackPanel>
+            <StackPanel Margin="12,0,0,0">
+              <TextBlock Text="موتور مرورگر" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+              <ComboBox ItemsSource="{Binding AvailableEngines}" SelectedItem="{Binding SelectedEngine}" Height="36" />
+            </StackPanel>
+          </UniformGrid>
+
+          <StackPanel Margin="0,16,0,0">
+            <DockPanel Margin="0,0,0,6">
+              <TextBlock Text="شدت شبیه‌سازی رفتار انسانی (حرکت موس، اسکرول، مکث)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" DockPanel.Dock="Right" />
+              <TextBlock Text="{Binding BehaviourIntensity, StringFormat='{}{0:F1}x', Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Left" />
+            </DockPanel>
+            <Slider Minimum="0.2" Maximum="2.0" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding BehaviourIntensity}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Live Progress Card -->
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,10">
+            <TextBlock Text="پیشرفت لحظه‌ای" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Right" />
+            <TextBlock FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Left">
+              <Run Text="{Binding CompletedCount, Mode=OneWay}" /> / <Run Text="{Binding TotalCount, Mode=OneWay}" />
+            </TextBlock>
+          </DockPanel>
+          <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="10" Margin="0,0,0,12" Foreground="{StaticResource AccentBrush}" />
+          <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

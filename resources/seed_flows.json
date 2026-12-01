@@ -1,0 +1,57 @@
+[
+  {
+    "version": 1,
+    "name": "جریان پیش‌فرض ۲ مرحله‌ای (خودکار)",
+    "engine": "B",
+    "stages": [
+      {
+        "url": "https://example.com",
+        "relativeToPrevious": false,
+        "minWaitMs": 1200,
+        "maxWaitMs": 2500,
+        "timeoutMs": 30000,
+        "preScroll": { "enabled": true, "minMoves": 1, "maxMoves": 2 },
+        "steps": [
+          {
+            "type": "click",
+            "selectors": [
+              "#btn-main",
+              "button.btn.btn-main",
+              "//*[@id=\"btn-main\"]",
+              "/html/body/section/div/div/div/div/div/form/div/button",
+              "role=button[name=\"I'm a human\"]",
+              "text=I'm a human"
+            ],
+            "optional": false
+          }
+        ],
+        "onFail": "abort",
+        "enabled": true
+      },
+      {
+        "url": "",
+        "relativeToPrevious": true,
+        "minWaitMs": 5000,
+        "maxWaitMs": 7000,
+        "timeoutMs": 30000,
+        "preScroll": { "enabled": true, "minMoves": 1, "maxMoves": 2 },
+        "steps": [
+          {
+            "type": "click",
+            "selectors": [
+              "role=button[name=\"Get Link\"]",
+              "#btn-main",
+              "button.btn.btn-main",
+              "//*[@id=\"btn-main\"]",
+              "/html/body/section/div/div/div/div/div/form/button",
+              "text=Get Link"
+            ],
+            "optional": false
+          }
+        ],
+        "onFail": "abort",
+        "enabled": true
+      }
+    ]
+  }
+]

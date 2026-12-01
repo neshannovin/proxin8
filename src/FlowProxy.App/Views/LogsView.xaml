@@ -1,0 +1,36 @@
+<UserControl x:Class="FlowProxy.App.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <DockPanel Grid.Row="0" Margin="0,0,0,16">
+      <StackPanel DockPanel.Dock="Right">
+        <TextBlock Text="گزارش زنده سیستم (Logs)" FontSize="22" FontWeight="Bold" />
+        <TextBlock Text="رویدادهای ساختاریافته هسته، موتور مرورگر و استخر پروکسی" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+        <ComboBox ItemsSource="{Binding LevelChoices}" SelectedItem="{Binding LevelFilter}" Width="130" Height="34" Margin="0,0,8,0" />
+        <Button Content="پاک‌سازی" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearCommand}" />
+      </StackPanel>
+    </DockPanel>
+
+    <DataGrid Grid.Row="1"
+              ItemsSource="{Binding Entries}"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              FlowDirection="LeftToRight"
+              VirtualizingPanel.IsVirtualizing="True"
+              VirtualizingPanel.VirtualizationMode="Recycling">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat=HH:mm:ss.fff, Mode=OneWay}" Width="115" />
+        <DataGridTextColumn Header="Level" Binding="{Binding Level, Mode=OneWay}" Width="105" />
+        <DataGridTextColumn Header="Message" Binding="{Binding Message, Mode=OneWay}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</UserControl>

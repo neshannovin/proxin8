@@ -1,0 +1,73 @@
+<UserControl x:Class="FlowProxy.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24" MaxWidth="780" HorizontalAlignment="Left">
+      <TextBlock Text="تنظیمات سیستم" FontSize="22" FontWeight="Bold" Margin="0,0,0,4" />
+      <TextBlock Text="پیکربندی هم‌زمانی، امتیازدهی، مرورگر و ظاهر برنامه" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,18" />
+
+      <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+        <StackPanel>
+          <TextBlock Text="عملکرد و اعتبارسنجی" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+          <UniformGrid Columns="2">
+            <StackPanel Margin="0,0,10,10">
+              <TextBlock Text="حداکثر هم‌زمانی کل" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding GlobalConcurrency}" />
+            </StackPanel>
+            <StackPanel Margin="10,0,0,10">
+              <TextBlock Text="حداکثر هم‌زمانی هر میزبان" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding PerHostConcurrency}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,10,10">
+              <TextBlock Text="آستانه امتیاز Ready" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding ReadyScoreThreshold}" />
+            </StackPanel>
+            <StackPanel Margin="10,0,0,10">
+              <TextBlock Text="آستانه هشدار کاهش استخر" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding PoolCollapseThreshold}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,10,10">
+              <TextBlock Text="بازه اعتبارسنجی مجدد (دقیقه)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding RevalidateIntervalMinutes}" />
+            </StackPanel>
+            <StackPanel Margin="10,0,0,10">
+              <TextBlock Text="استراحت پروکسی پس از اجرا (ثانیه)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding ProxyCooldownSeconds}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,10,0">
+              <TextBlock Text="تلاش مجدد خطای شبکه" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding MaxNetworkRetries}" />
+            </StackPanel>
+            <StackPanel Margin="10,0,0,0">
+              <TextBlock Text="تلاش مجدد خطای انتخابگر" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+              <TextBox Text="{Binding MaxSelectorRetries}" />
+            </StackPanel>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+        <StackPanel>
+          <TextBlock Text="مرورگر و یکپارچگی ویندوز" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+          <CheckBox Content="اجرای مرورگر در حالت مخفی (Headless)" IsChecked="{Binding Headless}" Margin="0,0,0,10" />
+          <CheckBox Content="ذخیره اسکرین‌شات در پایان هر مرحله" IsChecked="{Binding CaptureScreenshots}" Margin="0,0,0,10" />
+          <CheckBox Content="کوچک‌شدن به سینی سیستم (System Tray)" IsChecked="{Binding MinimizeToTray}" Margin="0,0,0,10" />
+          <CheckBox Content="ادامه اجرا در پس‌زمینه هنگام بستن پنجره" IsChecked="{Binding RunInTray}" Margin="0,0,0,10" />
+          <CheckBox Content="اجرای خودکار هنگام ورود به ویندوز" IsChecked="{Binding LaunchAtLogin}" Margin="0,0,0,14" />
+
+          <TextBlock Text="پوسته ظاهری" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+          <ComboBox ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding ThemeMode}" Width="180" Height="34" HorizontalAlignment="Left" Margin="0,0,0,14" />
+
+          <TextBlock Text="مسیر ذخیره‌سازی داده‌ها و لاگ‌ها" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+          <TextBox Text="{Binding DataDirectoryPath, Mode=OneWay}" IsReadOnly="True" FlowDirection="LeftToRight" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal">
+        <Button Content="ذخیره تنظیمات" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" MinWidth="140" />
+        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource SuccessBrush}" FontWeight="Medium" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FlowProxy.Cli</RootNamespace>
+    <AssemblyName>FlowProxy.Cli</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlowProxy.Core\FlowProxy.Core.csproj" />
+    <ProjectReference Include="..\FlowProxy.Engine\FlowProxy.Engine.csproj" />
+  </ItemGroup>
+</Project>
